@@ -42,4 +42,15 @@ function apiPut<R = any, T = any>(
     .catch(errorHandler);
 }
 
-export {apiGet, apiPost, apiDelete, apiPut};
+function apiPatch<R = any, T = any>(
+  apiPath: string,
+  data?: R,
+  config: AxiosRequestConfig = {},
+) {
+  return axiosInstance
+    .patch(apiPath, data, config)
+    .then((response: AxiosResponse<T>) => response)
+    .catch(errorHandler);
+}
+
+export {apiGet, apiPost, apiDelete, apiPut, apiPatch};

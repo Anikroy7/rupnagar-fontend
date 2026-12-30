@@ -16,8 +16,12 @@ import ArtistDashboard from "./pages/ArtistDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile";
+import VerifyEmail from "./pages/VerifyEmail";
 import NotFound from "./pages/NotFound";
-import PersonalExpenses from "./pages/PersonalExpenses";
+import ArtistProfileSetup from "./pages/ArtistProfileSetup";
+import BookArtist from "./pages/BookArtist";
+import Messages from "./pages/Messages";
+import BookingHistory from "./pages/BookingHistory";
 
 const queryClient = new QueryClient();
 
@@ -32,10 +36,30 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/artists" element={<Artists />} />
             <Route path="/artist/:id" element={<ArtistProfile />} />
-            <Route path="/artist/my-packages" element={<ArtistPackages />} />
+            <Route
+              path="/artist/my-packages"
+              element={<ProtectedRoute roles={["artist"]}><ArtistPackages /></ProtectedRoute>}
+            />
+            <Route
+              path="/artist/setup"
+              element={<ProtectedRoute roles={["artist"]}><ArtistProfileSetup /></ProtectedRoute>}
+            />
+            <Route
+              path="/artist/:id/book"
+              element={<ProtectedRoute roles={["client"]}><BookArtist /></ProtectedRoute>}
+            />
+            <Route
+              path="/my-bookings"
+              element={<ProtectedRoute roles={["client"]}><BookingHistory /></ProtectedRoute>}
+            />
+            <Route
+              path="/messages"
+              element={<ProtectedRoute roles={["client"]}><Messages /></ProtectedRoute>}
+            />
             <Route path="/login" element={<Login />} />
             <Route path="/customer-signup" element={<CustomerSignup />} />
             <Route path="/artist-signup" element={<ArtistSignup />} />
+            <Route path="/verify-email" element={<VerifyEmail />} />
             <Route path="/chat/:id" element={<Chat />} />
             <Route
               path="/profile"
@@ -46,17 +70,9 @@ const App = () => (
               }
             />
             <Route
-              path="/my-expenses"
-              element={
-                <ProtectedRoute>
-                  <PersonalExpenses />
-                </ProtectedRoute>
-              }
-            />
-            <Route
               path="/artist-dashboard"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute roles={["artist"]} requireArtistSetup>
                   <ArtistDashboard />
                 </ProtectedRoute>
               }
@@ -64,7 +80,7 @@ const App = () => (
             <Route
               path="/admin"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute roles={["admin"]}>
                   <AdminDashboard />
                 </ProtectedRoute>
               }

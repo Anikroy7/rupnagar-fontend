@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Check, CreditCard, Smartphone, Download, Copy } from "lucide-react";
+import { X, Check, CreditCard, Smartphone, Download, Copy, CheckCircle2, Mail } from "lucide-react";
 import type { Artist } from "@/data/mockData";
 
 interface PaymentModalProps {
@@ -45,7 +45,7 @@ const PaymentModal = ({ artist, packageData, onClose }: PaymentModalProps) => {
         >
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-foreground">
-              {step === "success" ? "✅ BOOKING CONFIRMED" : "Secure Payment"}
+              {step === "success" ? <span className="flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-primary" /> BOOKING CONFIRMED</span> : "Secure Payment"}
             </h2>
             <button onClick={onClose} className="p-1 hover:bg-muted rounded-lg transition-colors">
               <X className="h-5 w-5 text-muted-foreground" />
@@ -185,8 +185,8 @@ const PaymentModal = ({ artist, packageData, onClose }: PaymentModalProps) => {
                 </div>
               </div>
 
-              <p className="text-xs text-muted-foreground mt-3">
-                📧 Confirmation email sent to both client & artist. Chat is now unlocked.
+              <p className="text-xs text-muted-foreground mt-3 flex items-start gap-2">
+                <Mail className="h-4 w-4 shrink-0 mt-0.5" /> Confirmation email sent to both client & artist. Chat is now unlocked.
               </p>
 
               <div className="flex gap-3 mt-5">

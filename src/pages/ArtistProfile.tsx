@@ -1,193 +1,125 @@
-import { useParams, Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Star, Shield, MessageCircle, Phone, Video, CreditCard, MapPin, ChevronLeft, Check, Clock } from "lucide-react";
-import Layout from "@/components/Layout";
-import PaymentModal from "@/components/PaymentModal";
-import PortfolioLightbox from "@/components/PortfolioLightbox";
-import { artists, reviews } from "@/data/mockData";
-import { useState } from "react";
-import type { PortfolioItem } from "@/data/mockData";
+import { useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ChevronLeft, ChevronRight, Heart, X } from "lucide-react";
+import ChatButton from "@/components/client/ChatButton";
+import ClientShell from "@/components/client/ClientShell";
+import { Banner, Facts, Person, btn, btnAlt, cardCls } from "@/components/client/ui";
+import { toast } from "@/components/ui/sonner";
+import { useAuth } from "@/context/AuthContext";
+import { useArtist, useSavedIds, useToggleSaved } from "@/hooks/useRooplipi";
+import { apiErrorMessage, cn, formatBDT } from "@/lib/utils";
+import { packageTitle, sortPackages } from "@/services/types";
+
+/** Worded for the client: "studio" is the artist's studio, not theirs. */
+const PLACE = { client_home: "Your home", studio: "artist’s studio" } as const;
 
 const ArtistProfile = () => {
   const { id } = useParams();
-  const artist = artists.find((a) => a.id === Number(id)) || artists[0];
-  const [selectedPackage, setSelectedPackage] = useState<number | null>(null);
-  const [showPayment, setShowPayment] = useState(false);
+  const navigate = useNavigate();
+  const { isAuthenticated, user } = useAuth();
+  const isClient = isAuthenticated && user?.role === "client";
+  const { data: artist, isLoading } = useArtist(id);
+  const { data: savedIds = [] } = useSavedIds(isClient);
+  const toggleSaved = useToggleSaved();
+  const [lightbox, setLightbox] = useState<number | null>(null);
+  const packages = useMemo(() => sortPackages(artist?.packages ?? []), [artist]);
 
-  const handleBookLook = (item: PortfolioItem) => {
-    // Find matching package or default to first
-    const pkgIndex = artist.packages.findIndex((p) => p.price >= item.price) ?? 0;
-    setSelectedPackage(pkgIndex >= 0 ? pkgIndex : 0);
-    setShowPayment(true);
+  if (!artist) {
+    return (
+      <ClientShell backTo="/artists">
+        <div className={`${cardCls} mt-3`}>
+          <p className="text-muted-foreground">{isLoading ? "Loading artist..." : "This artist could not be found."}</p>
+        </div>
+      </ClientShell>
+    );
+  }
+
+  const isSaved = savedIds.includes(artist._id);
+  const save = () => {
+    if (!isAuthenticated) return navigate("/login", { state: { from: `/artist/${artist._id}` } });
+    toggleSaved.mutate({ id: artist._id, saved: isSaved }, { onError: (e) => toast.error(apiErrorMessage(e, "Could not save")) });
   };
+  const facts: [string, string][] = [
+    ["Experience", artist.experience],
+    ["Works at", artist.worksAt.map((w) => PLACE[w]).join(" or ").replace(/^a/, "A")],
+    ["Travel fee", artist.travelFee > 0 ? formatBDT(artist.travelFee) : "Free"],
+    ["Products", artist.brands.join(", ")],
+    ["Services", artist.categories.join(", ")],
+  ];
+  const canBook = artist.acceptingBookings && packages.length > 0;
+  const h2 = "mb-2 mt-5 text-base font-bold lg:text-lg";
 
   return (
-    <Layout>
-      <section className="section-padding">
-        <div className="container mx-auto max-w-5xl">
-          <Link to="/artists" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary mb-6 transition-colors">
-            <ChevronLeft className="h-4 w-4" /> Back to Artists
-          </Link>
+    <ClientShell backTo="/artists">
+      <Banner id={artist._id} category={artist.categories[0]} image={artist.portfolio[0]?.url} className="my-2.5 h-40 lg:h-64" />
 
-          {/* Profile Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="glass-card rounded-2xl p-6 sm:p-8 mb-6"
-          >
-            <div className="flex flex-col sm:flex-row gap-6">
-              <img src={artist.image} alt={artist.name} className="w-32 h-32 rounded-2xl object-cover" />
-              <div className="flex-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-2xl font-bold text-foreground">{artist.name}</h1>
-                  {artist.verified && (
-                    <span className="bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full flex items-center gap-1">
-                      <Shield className="h-3 w-3" /> Verified
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 mt-2">
-                  <Star className="h-5 w-5 text-secondary fill-secondary" />
-                  <span className="font-semibold">{artist.rating}</span>
-                  <span className="text-muted-foreground text-sm">({artist.reviews} reviews)</span>
-                </div>
-                <p className="text-muted-foreground mt-2 flex items-center gap-1">
-                  <MapPin className="h-4 w-4" /> {artist.location}
-                </p>
-                <p className="text-sm text-muted-foreground mt-3">{artist.bio}</p>
-                <div className="flex flex-wrap gap-2 mt-4">
-                  {artist.skills.map((s) => (
-                    <span key={s} className="text-xs bg-muted text-muted-foreground px-3 py-1 rounded-full">{s}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
+      <div className="lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <div className={`${cardCls} lg:sticky lg:top-4`}>
+          <Person name={artist.name} address={artist.address} image={artist.profileImage} />
+          {artist.headline && <p className="mt-2.5 text-muted-foreground">{artist.headline}</p>}
+          {artist.bio && <p className="mt-1 whitespace-pre-line text-muted-foreground">{artist.bio}</p>}
+          <div className="mt-2"><Facts rows={facts.filter(([, v]) => v)} /></div>
+          {(!isAuthenticated || isClient) && (
+            <button type="button" onClick={save} disabled={toggleSaved.isPending} aria-pressed={isSaved} className={`${btnAlt} mt-2.5 w-full`}>
+              <Heart className={cn("h-4 w-4", isSaved && "fill-current")} /> {isSaved ? "Saved" : "Save"}
+            </button>
+          )}
+        </div>
 
-            {/* Action buttons */}
-            <div className="flex flex-wrap gap-3 mt-6">
-              <Link to={`/chat/${artist.id}`} className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-colors text-sm font-medium">
-                <MessageCircle className="h-4 w-4" /> Chat
-              </Link>
-              <button className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-colors text-sm font-medium">
-                <Phone className="h-4 w-4" /> Audio Call
-              </button>
-              <button className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-colors text-sm font-medium">
-                <Video className="h-4 w-4" /> Video Call
-              </button>
-              <button
-                onClick={() => { setSelectedPackage(0); setShowPayment(true); }}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl gold-gradient-btn text-sm font-medium"
-              >
-                <CreditCard className="h-4 w-4" /> 20% Advance Pay
-              </button>
-            </div>
-          </motion.div>
-
-          {/* Packages */}
-          <h2 className="text-xl font-bold text-foreground mb-4">Packages</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-            {artist.packages.map((pkg, i) => (
-              <motion.div
-                key={pkg.name}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
-                className={`glass-card rounded-2xl p-6 cursor-pointer transition-all duration-300 ${
-                  selectedPackage === i
-                    ? "ring-2 ring-secondary shadow-lg"
-                    : "hover:shadow-md"
-                }`}
-                onClick={() => setSelectedPackage(i)}
-              >
-                <h3 className="font-bold text-foreground text-lg">{pkg.name}</h3>
-                <p className="text-3xl font-bold text-primary mt-2">${pkg.price}</p>
-                <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                  <Clock className="h-3 w-3" /> {pkg.duration}
-                </p>
-                <ul className="mt-4 space-y-2">
-                  {pkg.features.map((f) => (
-                    <li key={f} className="text-sm text-muted-foreground flex items-start gap-2">
-                      <Check className="h-4 w-4 text-secondary shrink-0 mt-0.5" /> {f}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  onClick={(e) => { e.stopPropagation(); setSelectedPackage(i); setShowPayment(true); }}
-                  className="w-full mt-4 py-2.5 rounded-xl gold-gradient-btn text-sm"
-                >
-                  Book Now
+        <div className="min-w-0 lg:-mt-5">
+          <h2 className={h2}>Portfolio</h2>
+          {artist.portfolio.length ? (
+            <div className="grid grid-cols-3 gap-1.5 lg:gap-2.5">
+              {artist.portfolio.map((img, i) => (
+                <button key={img.publicId} type="button" onClick={() => setLightbox(i)} className="aspect-square overflow-hidden rounded-[10px] bg-muted hover:opacity-90">
+                  <img src={img.url} alt={`${artist.name} work ${i + 1}`} loading="lazy" className="h-full w-full object-cover" />
                 </button>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Calendar */}
-          <h2 className="text-xl font-bold text-foreground mb-4">Availability</h2>
-          <div className="glass-card rounded-2xl p-6 mb-8">
-            <div className="grid grid-cols-7 gap-2 text-center text-sm">
-              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-                <span key={d} className="font-medium text-muted-foreground py-2">{d}</span>
               ))}
-              {Array.from({ length: 35 }, (_, i) => {
-                const day = i - 2;
-                const available = day > 0 && day <= 30 && Math.random() > 0.3;
-                return (
-                  <div
-                    key={i}
-                    className={`py-2 rounded-lg text-sm ${
-                      day <= 0 || day > 30
-                        ? ""
-                        : available
-                        ? "bg-primary/10 text-primary cursor-pointer hover:bg-primary/20"
-                        : "bg-destructive/10 text-destructive"
-                    }`}
-                  >
-                    {day > 0 && day <= 30 ? day : ""}
-                  </div>
-                );
-              })}
             </div>
-            <div className="flex gap-4 mt-4 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-primary/20" /> Available</span>
-              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-destructive/20" /> Booked</span>
-            </div>
-          </div>
+          ) : <div className={cardCls}><p className="text-muted-foreground">No photos yet.</p></div>}
 
-          {/* Portfolio with Lightbox */}
-          <h2 className="text-xl font-bold text-foreground mb-4">Portfolio</h2>
-          <div className="mb-8">
-            <PortfolioLightbox items={artist.portfolio} onBook={handleBookLook} />
-          </div>
-
-          {/* Reviews */}
-          <h2 className="text-xl font-bold text-foreground mb-4">Reviews</h2>
-          <div className="space-y-4">
-            {reviews.map((r) => (
-              <div key={r.id} className="glass-card rounded-2xl p-5">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-foreground">{r.name}</h4>
-                  <div className="flex items-center gap-1">
-                    {Array.from({ length: r.rating }).map((_, i) => (
-                      <Star key={i} className="h-4 w-4 text-secondary fill-secondary" />
-                    ))}
-                  </div>
+          <h2 className={h2}>Packages</h2>
+          <div className="space-y-2">
+            {packages.map((p) => (
+              <div key={p._id} className={`${cardCls} flex items-center gap-3`}>
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">{packageTitle(p)}</p>
+                  {!!p.services?.length && <p className="text-muted-foreground">{p.services.join(", ")}</p>}
+                  <p className="text-sm text-muted-foreground">{p.duration}</p>
                 </div>
-                <p className="text-sm text-muted-foreground mt-2">{r.text}</p>
-                <p className="text-xs text-muted-foreground mt-2">{r.date}</p>
+                <p className="font-bold">{formatBDT(p.price)}</p>
               </div>
             ))}
+            {!packages.length && <div className={cardCls}><p className="text-muted-foreground">No packages yet.</p></div>}
           </div>
         </div>
-      </section>
+      </div>
 
-      {showPayment && selectedPackage !== null && (
-        <PaymentModal
-          artist={artist}
-          packageData={artist.packages[selectedPackage]}
-          onClose={() => setShowPayment(false)}
-        />
+      {(!isAuthenticated || isClient) && (
+        <div className="sticky bottom-[58px] z-30 mt-2 bg-background pb-2 pt-1">
+          {!artist.acceptingBookings && <p className="mb-1 text-center text-sm text-muted-foreground">This artist is not accepting new bookings right now.</p>}
+          <div className="flex gap-2 lg:ml-auto lg:max-w-md">
+            <ChatButton label="Chat" className="flex-1" />
+            {canBook
+              ? <Link to={`/artist/${artist._id}/book`} className={`${btn} flex-1`}>Book now</Link>
+              : <button type="button" disabled className={`${btn} flex-1`}>Book now</button>}
+          </div>
+        </div>
       )}
-    </Layout>
+
+      {lightbox !== null && artist.portfolio[lightbox] && (
+        <div role="dialog" aria-label="Portfolio photo" className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 text-white" onClick={() => setLightbox(null)}>
+          <button type="button" className="absolute right-4 top-4 p-2" aria-label="Close"><X className="h-6 w-6" /></button>
+          {lightbox > 0 && (
+            <button type="button" className="absolute left-2 p-2" aria-label="Previous" onClick={(e) => { e.stopPropagation(); setLightbox(lightbox - 1); }}><ChevronLeft className="h-8 w-8" /></button>
+          )}
+          <img src={artist.portfolio[lightbox].url} alt={`${artist.name} work ${lightbox + 1}`} className="max-h-[85vh] max-w-full rounded-xl" onClick={(e) => e.stopPropagation()} />
+          {lightbox < artist.portfolio.length - 1 && (
+            <button type="button" className="absolute right-2 p-2" aria-label="Next" onClick={(e) => { e.stopPropagation(); setLightbox(lightbox + 1); }}><ChevronRight className="h-8 w-8" /></button>
+          )}
+        </div>
+      )}
+    </ClientShell>
   );
 };
 

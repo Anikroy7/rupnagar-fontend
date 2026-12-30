@@ -16,11 +16,9 @@ export interface CreateUserPayload {
   phone: string;
   password: string;
   profileImage?: string;
-  address: string;
-  role: UserRole;
-  status?: UserStatus;
-  isDeleted?: boolean;
-  isVerified?: boolean;
+  /** Required for clients; artists add it in the profile setup. */
+  address?: string;
+  role: Exclude<UserRole, "admin">;
 }
 
 export interface CreateUserResponse {
@@ -53,17 +51,6 @@ export interface UpdateCurrentUserPayload {
   password?: string;
 }
 
-export interface SkillPayload {
-  name: string;
-  artistId: string;
-}
-
-export interface SkillResponse {
-  _id?: string;
-  name?: string;
-  artistId?: string;
-}
-
 const createUser = async (
   payload: CreateUserPayload,
 ): Promise<CreateUserResponse> => {
@@ -92,36 +79,8 @@ const updateCurrentUser = async (
   return response.data?.data;
 };
 
-const createSkill = async (payload: SkillPayload): Promise<SkillResponse> => {
-  const response = await apiPost<SkillPayload, ApiResponse<SkillResponse>>(
-    '/skills/create',
-    payload,
-  );
-
-  return response.data?.data;
-};
-
-const getSkillsByArtistId = async (artistId: string): Promise<SkillResponse[]> => {
-  const response = await apiGet<ApiResponse<SkillResponse[]>>(
-    `/skills/artist/${artistId}`,
-  );
-
-  return response.data?.data;
-};
-
-const deleteSkill = async (skillId: string): Promise<SkillResponse> => {
-  const response = await apiDelete<ApiResponse<SkillResponse>>(
-    `/skills/${skillId}`,
-  );
-
-  return response.data?.data;
-};
-
 export const userService = {
   createUser,
   getCurrentUser,
   updateCurrentUser,
-  createSkill,
-  getSkillsByArtistId,
-  deleteSkill,
 };

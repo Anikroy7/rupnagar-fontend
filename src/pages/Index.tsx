@@ -1,9 +1,11 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Star, Shield, MessageCircle, ChevronRight } from "lucide-react";
+import { Search, Star, Shield, MessageCircle, ChevronRight, MapPin, Palette, Gem, Users, ShieldCheck, RefreshCw, CalendarCheck } from "lucide-react";
 import { useState } from "react";
 import Layout from "@/components/Layout";
-import { categories, artists, districts, browseCategories } from "@/data/mockData";
+import { useFeaturedArtists } from "@/hooks/useRooplipi";
+import { formatBDT } from "@/lib/utils";
+import { categories, districts, browseCategories } from "@/data/mockData";
 import heroImage from "@/assets/hero-bride.jpg";
 import catMakeup from "@/assets/cat-makeup.jpg";
 import catHair from "@/assets/cat-hair.jpg";
@@ -28,6 +30,7 @@ const Index = () => {
   const [showLocationDropdown, setShowLocationDropdown] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState<number | null>(null);
   const [heroSearch, setHeroSearch] = useState("");
+  const { data: featured = [], isLoading: featuredLoading } = useFeaturedArtists(5);
 
   const filteredDistricts = districts.filter((d) =>
     d.toLowerCase().includes(locationQuery.toLowerCase())
@@ -60,7 +63,8 @@ const Index = () => {
             </span>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-primary-foreground mb-4 leading-tight">
               Your Dream Bridal Look,{" "}
-              <span className="text-secondary">5 Minutes Away</span> 💍
+              <span className="text-secondary">5 Minutes Away</span>{" "}
+              <Gem className="inline-block h-8 w-8 sm:h-10 sm:w-10 text-secondary align-[-0.1em]" aria-hidden="true" />
             </h1>
             <p className="text-lg text-primary-foreground/80 mb-8">
               Connect with verified bridal makeup artists, hair stylists & mehendi experts near you. Book instantly, pay securely.
@@ -81,14 +85,15 @@ const Index = () => {
               </div>
               {/* District Autocomplete */}
               <div className="relative flex-1">
+                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-secondary pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="📍 District..."
+                  placeholder="District..."
                   value={locationQuery}
                   onChange={(e) => { setLocationQuery(e.target.value); setShowLocationDropdown(true); }}
                   onFocus={() => setShowLocationDropdown(true)}
                   onBlur={() => setTimeout(() => setShowLocationDropdown(false), 200)}
-                  className="w-full px-4 py-3 rounded-xl bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 {showLocationDropdown && locationQuery && (
                   <div className="absolute top-full left-0 right-0 mt-1 bg-background border border-border rounded-xl shadow-xl max-h-48 overflow-y-auto z-50">
@@ -98,7 +103,7 @@ const Index = () => {
                         onMouseDown={() => { setLocationQuery(d); setSearchLocation(d); setShowLocationDropdown(false); }}
                         className="w-full text-left px-4 py-2.5 text-sm hover:bg-muted transition-colors first:rounded-t-xl last:rounded-b-xl"
                       >
-                        📍 {d}
+                        <span className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-secondary shrink-0" /> {d}</span>
                       </button>
                     ))}
                     {filteredDistricts.length === 0 && (
@@ -107,16 +112,21 @@ const Index = () => {
                   </div>
                 )}
               </div>
-              <select
-                value={searchCategory}
-                onChange={(e) => setSearchCategory(e.target.value)}
-                className="flex-1 px-4 py-3 rounded-xl bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-              >
-                <option value="">💄 Category</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.name}>{c.name}</option>
-                ))}
-              </select>
+              <div className="relative flex-1">
+                <Palette className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-secondary pointer-events-none" />
+                <select
+                  value={searchCategory}
+                  onChange={(e) => setSearchCategory(e.target.value)}
+                  aria-label="Category"
+                  className="w-full appearance-none pl-10 pr-9 py-3 rounded-xl bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="">Category</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.name}>{c.name}</option>
+                  ))}
+                </select>
+                <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 rotate-90 text-muted-foreground pointer-events-none" />
+              </div>
               <button
                 onClick={handleSearch}
                 className="gold-gradient-btn px-6 py-3 rounded-xl flex items-center justify-center gap-2"
@@ -189,68 +199,61 @@ const Index = () => {
         );
       })()}
 
-      {/* Featured Artists */}
-      <section className="section-padding bg-muted/50">
-        <div className="container mx-auto">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} className="flex items-center justify-between mb-10">
-            <div>
-              <motion.h2 variants={fadeUp} custom={0} className="text-3xl font-bold text-foreground">
-                Featured Artists
-              </motion.h2>
-              <motion.p variants={fadeUp} custom={1} className="text-muted-foreground">
-                Top-rated professionals near you
-              </motion.p>
+      {/* Featured Artists (live data) */}
+      {(featuredLoading || featured.length > 0) && (
+        <section className="section-padding bg-muted/50">
+          <div className="container mx-auto">
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} className="flex items-center justify-between mb-10 gap-4">
+              <div>
+                <motion.h2 variants={fadeUp} custom={0} className="text-3xl font-bold text-foreground">
+                  Featured Artists
+                </motion.h2>
+                <motion.p variants={fadeUp} custom={1} className="text-muted-foreground">
+                  Most booked professionals on Rooplipi
+                </motion.p>
+              </div>
+              <Link to="/artists" className="text-primary font-medium text-sm flex items-center gap-1 hover:gap-2 transition-all shrink-0">
+                View All <ChevronRight className="h-4 w-4" />
+              </Link>
+            </motion.div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+              {featuredLoading && [0, 1, 2, 3, 4].map((i) => <div key={i} className="glass-card rounded-2xl h-80 animate-pulse" />)}
+              {featured.map((a, i) => (
+                <motion.div key={a._id} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i}>
+                  <Link
+                    to={`/artist/${a._id}`}
+                    className="glass-card rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col h-full"
+                  >
+                    <div className="relative h-48 bg-primary/10">
+                      {a.coverImage || a.profileImage ? (
+                        <img src={a.coverImage || a.profileImage} alt={a.name} loading="lazy" className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-5xl font-bold text-primary/40">{a.name[0]?.toUpperCase()}</div>
+                      )}
+                      {a.bookingCount > 0 && (
+                        <span className="absolute top-3 right-3 bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                          <CalendarCheck className="h-3 w-3" /> {a.bookingCount} booked
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-4 flex-1 flex flex-col">
+                      <h3 className="font-semibold text-foreground">{a.name}</h3>
+                      <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1"><MapPin className="h-3 w-3 text-secondary" /> {a.address}</p>
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {a.categories.slice(0, 2).map((c) => (
+                          <span key={c} className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">{c}</span>
+                        ))}
+                      </div>
+                      <p className="text-sm font-semibold text-primary mt-auto pt-3">From {formatBDT(a.priceFrom)}</p>
+                      <span className="mt-2 text-xs py-2 rounded-lg gold-gradient-btn text-center">View &amp; Book</span>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
             </div>
-            <Link to="/artists" className="text-primary font-medium text-sm flex items-center gap-1 hover:gap-2 transition-all">
-              View All <ChevronRight className="h-4 w-4" />
-            </Link>
-          </motion.div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
-            {artists.map((artist, i) => (
-              <motion.div
-                key={artist.id}
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                custom={i}
-              >
-                <Link
-                  to={`/artist/${artist.id}`}
-                  className="glass-card rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 block"
-                >
-                  <div className="relative h-48">
-                    <img src={artist.image} alt={artist.name} className="w-full h-full object-cover" />
-                    {artist.verified && (
-                      <span className="absolute top-3 right-3 bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full flex items-center gap-1">
-                        <Shield className="h-3 w-3" /> Verified
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-4">
-                    <h3 className="font-semibold text-foreground">{artist.name}</h3>
-                    <div className="flex items-center gap-1 text-sm mt-1">
-                      <Star className="h-4 w-4 text-secondary fill-secondary" />
-                      <span className="font-medium">{artist.rating}</span>
-                      <span className="text-muted-foreground">({artist.reviews})</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-2">📍 {artist.location}</p>
-                    <p className="text-sm font-semibold text-primary mt-2">From ${artist.priceFrom}</p>
-                    <div className="flex gap-2 mt-3">
-                      <button className="flex-1 text-xs py-2 rounded-lg border border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-colors flex items-center justify-center gap-1">
-                        <MessageCircle className="h-3 w-3" /> Chat
-                      </button>
-                      <button className="flex-1 text-xs py-2 rounded-lg gold-gradient-btn">
-                        Book
-                      </button>
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Enhanced Browse Categories */}
       <section className="section-padding">
@@ -307,9 +310,9 @@ const Index = () => {
           <div className="glass-card rounded-2xl p-8 sm:p-12">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
               {[
-                { icon: "👥", label: "5,000+ Happy Brides", sub: "Trusted by thousands across Bangladesh" },
-                { icon: "🔒", label: "SSL Secure Payments", sub: "bKash, Nagad, Rocket & more" },
-                { icon: "🔄", label: "48hr Refund Policy", sub: "100% money back guarantee" },
+                { icon: Users, label: "5,000+ Happy Brides", sub: "Trusted by thousands across Bangladesh" },
+                { icon: ShieldCheck, label: "SSL Secure Payments", sub: "bKash, Nagad, Rocket & more" },
+                { icon: RefreshCw, label: "48hr Refund Policy", sub: "100% money back guarantee" },
               ].map((item, i) => (
                 <motion.div
                   key={i}
@@ -318,7 +321,7 @@ const Index = () => {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.15 }}
                 >
-                  <span className="text-4xl block mb-3">{item.icon}</span>
+                  <span className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-3"><item.icon className="h-7 w-7" aria-hidden="true" /></span>
                   <h3 className="font-bold text-foreground text-lg">{item.label}</h3>
                   <p className="text-sm text-muted-foreground mt-1">{item.sub}</p>
                 </motion.div>

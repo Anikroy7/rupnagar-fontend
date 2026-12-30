@@ -11,9 +11,10 @@ const Navbar = () => {
   const location = useLocation();
   const { isAuthenticated, user, logout } = useAuth();
 
+  const isStaff = user?.role === "artist" || user?.role === "admin";
   const navLinks = [
     { to: "/", label: "Home" },
-    { to: "/artists", label: "Artists" },
+    ...(isStaff ? [] : [{ to: "/artists", label: "Browse Artists" }]),
   ];
 
   const roleDashboardLink =
@@ -21,10 +22,10 @@ const Navbar = () => {
       ? { to: "/artist-dashboard", label: "Artist Dashboard" }
       : user?.role === "admin"
         ? { to: "/admin", label: "Admin Dashboard" }
-        : null;
+        : user?.role === "client"
+          ? { to: "/my-bookings", label: "My Dashboard" }
+          : null;
 
-  const profileLink = { to: "/profile", label: "My Profile" };
-  const expensesLink = { to: "/my-expenses", label: "My Expenses" };
 
   return (
     <>
@@ -62,18 +63,6 @@ const Navbar = () => {
                   </Link>
                 )}
 
-                <Link
-                  to={profileLink.to}
-                  className="text-sm font-medium transition-colors hover:text-primary text-muted-foreground"
-                >
-                  {profileLink.label}
-                </Link>
-                <Link
-                  to={expensesLink.to}
-                  className="text-sm font-medium transition-colors hover:text-primary text-muted-foreground"
-                >
-                  {expensesLink.label}
-                </Link>
 
                 <button
                   type="button"
@@ -115,7 +104,7 @@ const Navbar = () => {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="md:hidden overflow-hidden glass-card border-t border-border/50"
+              className="md:hidden overflow-y-auto max-h-[calc(100vh-4rem)] glass-card border-t border-border/50"
             >
               <div className="px-4 py-4 flex flex-col gap-3">
                 {navLinks.map((l) => (
@@ -142,20 +131,6 @@ const Navbar = () => {
                         {roleDashboardLink.label}
                       </Link>
                     )}
-                    <Link
-                      to={profileLink.to}
-                      onClick={() => setOpen(false)}
-                      className="text-sm font-medium py-2 text-muted-foreground"
-                    >
-                      {profileLink.label}
-                    </Link>
-                    <Link
-                      to={expensesLink.to}
-                      onClick={() => setOpen(false)}
-                      className="text-sm font-medium py-2 text-muted-foreground"
-                    >
-                      {expensesLink.label}
-                    </Link>
                     <button
                       type="button"
                       onClick={() => {

@@ -15,6 +15,8 @@ export default {
     extend: {
       fontFamily: {
         sans: ["Inter", "Noto Sans Bengali", "sans-serif"],
+        jakarta: ["Plus Jakarta Sans", "Noto Sans Bengali", "sans-serif"],
+        figtree: ["Figtree", "Noto Sans Bengali", "sans-serif"],
         bengali: ["Noto Sans Bengali", "sans-serif"],
       },
       colors: {

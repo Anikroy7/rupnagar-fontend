@@ -3,12 +3,10 @@ export const isLocalHost = () =>
     ? location.hostname === 'localhost' || location.hostname === '127.0.0.1'
     : '';
 
-export const cookieDomain = () => {
-  return isLocalHost()
-    ? 'localhost'
-    : (import.meta as any).env?.VITE_COOKIE_DOMAIN
-    ? (import.meta as any).env?.VITE_COOKIE_DOMAIN
-    : 'http://localhost:8080/';
+export const cookieDomain = (): string | undefined => {
+  if (isLocalHost()) return 'localhost';
+  // production: host-only cookie unless a shared domain is configured
+  return (import.meta as any).env?.VITE_COOKIE_DOMAIN || undefined;
 };
 
 export const MAX_API_TIMEOUT = 300000;

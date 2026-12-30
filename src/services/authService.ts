@@ -39,6 +39,11 @@ const loginUser = async (
   return response.data;
 };
 
+const verifyCode = async (payload: { email: string; code: string }): Promise<void> => {
+  await apiPost('/auth/verify-code', payload);
+};
+
 export const authService = {
+  verifyCode,
   loginUser,
 };

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, Clock, DollarSign, ZoomIn } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Clock, DollarSign, ZoomIn, Camera } from "lucide-react";
 import type { PortfolioItem } from "@/data/mockData";
 
 interface PortfolioLightboxProps {
@@ -127,9 +127,9 @@ const PortfolioLightbox = ({ items, onBook }: PortfolioLightboxProps) => {
                 </div>
                 <button
                   onClick={() => { onBook(current); setLightboxIndex(null); }}
-                  className="w-full mt-4 py-3 rounded-xl gold-gradient-btn text-sm font-semibold"
+                  className="w-full mt-4 py-3 rounded-xl gold-gradient-btn text-sm font-semibold flex items-center justify-center gap-2"
                 >
-                  📸 Book This Look
+                  <Camera className="h-4 w-4" /> Book This Look
                 </button>
               </div>
             </div>

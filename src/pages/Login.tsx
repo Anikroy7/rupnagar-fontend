@@ -1,21 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Sparkles } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 
 import Layout from "@/components/Layout";
 import { useLogin } from "@/hooks/useLogin";
 import { toast } from "@/components/ui/sonner";
 import { useAuth } from "@/context/AuthContext";
+import { resolveHome } from "@/lib/roleHome";
 
 const Login = () => {
   const navigate = useNavigate();
-  const { login, isAuthenticated } = useAuth();
-  if (isAuthenticated) {
-    navigate("/");
-  }
+  const qc = useQueryClient();
+  // email: set after verification. from: the page that asked the visitor to sign in.
+  const { email: signupEmail = "", from } = (useLocation().state ?? {}) as { email?: string; from?: string };
+  const { login, isAuthenticated, isLoading, user } = useAuth();
+
+  // already signed in -> go to the role home instead of showing the form
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && user?.role) {
+      // client -> where they were or browse artists, artist -> setup (if incomplete) or dashboard, admin -> admin
+      if (user.role === "client" && from) navigate(from, { replace: true });
+      else resolveHome(user.role).then((to) => navigate(to, { replace: true }));
+    }
+  }, [isLoading, isAuthenticated, user?.role, from, navigate]);
   const [showPass, setShowPass] = useState(false);
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [form, setForm] = useState({ email: signupEmail, password: "" });
   const { mutate: loginUser, isPending } = useLogin();
 
   const handleLogin = () => {
@@ -31,24 +42,16 @@ const Login = () => {
       },
       {
         onSuccess: (response) => {
-          const role = response?.data?.role;
-
-          login(response);
+          qc.clear(); // drop data cached for a previous account
+          login(response); // the effect above then leaves this page
           toast.success("Logged in successfully.");
-
-          if (role === "artist") {
-            navigate("/artist-dashboard");
-            return;
-          }
-
-          if (role === "admin") {
-            navigate("/admin");
-            return;
-          }
-
-          navigate("/");
         },
         onError: (error: any) => {
+          if (error?.response?.data?.code === "EMAIL_NOT_VERIFIED") {
+            toast.info(error.response.data.message);
+            navigate("/verify-email", { state: { email: form.email.trim() } });
+            return;
+          }
           toast.error(error?.response?.data?.message || "Unable to login.");
         },
       },

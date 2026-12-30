@@ -1,189 +1,57 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { Eye, EyeOff, Sparkles, Check, ChevronRight } from "lucide-react";
-
-import Layout from "@/components/Layout";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import ClientShell from "@/components/client/ClientShell";
+import { btn, cardCls, inputCls, labelCls } from "@/components/client/ui";
 import { useCreateUser } from "@/hooks/useCreateUser";
+import { apiErrorMessage } from "@/lib/utils";
 
-interface CustomerSignupProps {
-  role?: "client" | "artist";
-}
-
-const CustomerSignup = ({ role = "client" }: CustomerSignupProps) => {
-  const [step, setStep] = useState(0);
-  const [showPass, setShowPass] = useState(false);
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    password: "",
-    address: "",
+const CustomerSignup = () => {
+  const navigate = useNavigate();
+  const createUser = useCreateUser();
+  const [form, setForm] = useState({ name: "", phone: "", email: "", address: "", password: "" });
+  const [error, setError] = useState("");
+  const bind = (k: keyof typeof form) => ({
+    value: form[k], className: inputCls,
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value }),
   });
-  const [errorMessage, setErrorMessage] = useState("");
-  const { mutate: createUser, isPending } = useCreateUser();
-  const isArtist = role === "artist";
 
-  const handleCreateAccount = () => {
-    if (
-      !form.name ||
-      !form.email ||
-      !form.phone ||
-      !form.password ||
-      !form.address
-    ) {
-      setErrorMessage("Please fill in all required fields.");
-      return;
-    }
-
-    setErrorMessage("");
-
-    createUser(
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (createUser.isPending) return;
+    const phone = form.phone.replace(/[\s-]/g, "").replace(/^\+?88(?=01)/, "");
+    const email = form.email.trim();
+    if (form.name.trim().length < 2) return setError("Please check: Full name");
+    if (!/^01[3-9]\d{8}$/.test(phone)) return setError("Enter a valid 11-digit mobile number, like 01XXXXXXXXX.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Please check: Email");
+    if (form.address.trim().length < 2) return setError("Please check: District and area");
+    if (form.password.length < 8 || form.password.length > 20) return setError("Password must be 8 to 20 characters.");
+    setError("");
+    createUser.mutate(
+      { name: form.name.trim(), phone, email, address: form.address.trim(), password: form.password, role: "client" },
       {
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
-        password: form.password,
-        address: form.address,
-        profileImage: "",
-        role,
-        status: "active",
-        isDeleted: false,
-        isVerified: false,
-      },
-      {
-        onSuccess: () => {
-          setStep(1);
-        },
-        onError: (err: any) => {
-          setErrorMessage(
-            err?.response?.data?.message || "Unable to create account.",
-          );
-        },
+        onSuccess: () => navigate("/verify-email", { replace: true, state: { email, client: true } }),
+        onError: (err) => setError(apiErrorMessage(err, "Unable to create account.")),
       },
     );
   };
 
   return (
-    <Layout>
-      <section className="section-padding min-h-[80vh] flex items-center">
-        <div className="container mx-auto max-w-lg">
-          <motion.div
-            key={step}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="glass-card rounded-2xl p-8"
-          >
-            {step === 0 && (
-              <div className="space-y-4">
-                <div className="text-center mb-4">
-                  <Sparkles className="h-10 w-10 text-secondary mx-auto mb-2" />
-                  <h2 className="text-xl font-bold text-foreground">
-                    {isArtist ? "Join as an Artist" : "Create Your Client Account"}
-                  </h2>
-                  <p className="text-sm text-muted-foreground">
-                    {isArtist
-                      ? "Create your artist profile and complete your setup after verification."
-                      : "Create your account to discover artists and book your preferred services."}
-                  </p>
-                </div>
-
-                <input
-                  placeholder="Full Name"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:ring-2 focus:ring-primary focus:outline-none"
-                />
-
-                <input
-                  placeholder="Email Address"
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:ring-2 focus:ring-primary focus:outline-none"
-                />
-
-                <div className="flex gap-2">
-                  <span className="px-3 py-3 rounded-xl border border-border bg-muted text-sm text-muted-foreground">
-                    +88
-                  </span>
-                  <input
-                    placeholder="01XXXXXXXXX"
-                    type="tel"
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="flex-1 px-4 py-3 rounded-xl border border-border bg-background text-sm focus:ring-2 focus:ring-primary focus:outline-none"
-                  />
-                </div>
-
-                <div className="relative">
-                  <input
-                    type={showPass ? "text" : "password"}
-                    placeholder="Password"
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:ring-2 focus:ring-primary focus:outline-none pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPass(!showPass)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                  >
-                    {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-
-                <input
-                  placeholder={isArtist ? "Location (City, District)" : "Address"}
-                  value={form.address}
-                  onChange={(e) => setForm({ ...form, address: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:ring-2 focus:ring-primary focus:outline-none"
-                />
-
-                {errorMessage && (
-                  <p className="text-sm text-red-500">{errorMessage}</p>
-                )}
-              </div>
-            )}
-
-            {step === 1 && (
-              <div className="text-center space-y-4">
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
-                  <Check className="h-8 w-8 text-primary" />
-                </div>
-                <h2 className="text-xl font-bold text-foreground">
-                  Verify Your Email
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  We&apos;ve sent a verification link to <strong>{form.email || "your email"}</strong>.
-                  {isArtist
-                    ? " Verify it, then complete your Profile Setup to add services and portfolio."
-                    : " Verify it to activate your customer account."}
-                </p>
-
-                <Link
-                  to="/login"
-                  className="w-full gold-gradient-btn py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-1"
-                >
-                  Go to Login <ChevronRight className="h-4 w-4" />
-                </Link>
-              </div>
-            )}
-
-            {step === 0 && (
-              <button
-                type="button"
-                onClick={handleCreateAccount}
-                disabled={isPending}
-                className="w-full mt-6 gold-gradient-btn py-3 rounded-xl text-sm font-semibold disabled:opacity-70"
-              >
-                {isPending ? "Creating..." : "Register"}
-              </button>
-            )}
-          </motion.div>
-        </div>
-      </section>
-    </Layout>
+    <ClientShell narrow hideNav>
+      <h1 className="mb-2 mt-4 text-2xl font-bold tracking-tight">Create your account</h1>
+      <form noValidate onSubmit={submit} className={`${cardCls} pt-1 md:p-6 md:pt-3`}>
+        <label className={labelCls}>Full name<input autoComplete="name" maxLength={80} {...bind("name")} /></label>
+        <label className={labelCls}>Mobile number<input type="tel" autoComplete="tel" placeholder="01XXXXXXXXX" {...bind("phone")} /></label>
+        <label className={labelCls}>Email<input type="email" autoComplete="email" {...bind("email")} /></label>
+        <label className={labelCls}>District and area<input placeholder="Mirpur, Dhaka" maxLength={120} {...bind("address")} /></label>
+        <label className={labelCls}>Password (8+ characters)<input type="password" autoComplete="new-password" {...bind("password")} /></label>
+        {error && <p role="alert" className="mt-3 font-semibold text-destructive">{error}</p>}
+        <button type="submit" disabled={createUser.isPending} className={`${btn} mt-3 w-full`}>
+          {createUser.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Create account
+        </button>
+      </form>
+      <p className="mt-4 text-center text-muted-foreground">Already have an account? <Link to="/login" className="font-semibold text-primary">Sign in</Link></p>
+    </ClientShell>
   );
 };
 
