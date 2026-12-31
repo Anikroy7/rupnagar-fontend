@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route, useParams } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
 import { ProtectedRoute } from "@/components/common/ProtectedRoutes";
 import Index from "./pages/Index";
@@ -11,7 +11,6 @@ import ArtistProfile from "./pages/ArtistProfile";
 import CustomerSignup from "./pages/CustomerSignup";
 import ArtistSignup from "./pages/ArtistSignup";
 import ArtistPackages from "./pages/ArtistPackages";
-import Chat from "./pages/Chat";
 import ArtistDashboard from "./pages/ArtistDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import Login from "./pages/Login";
@@ -24,6 +23,9 @@ import Messages from "./pages/Messages";
 import BookingHistory from "./pages/BookingHistory";
 
 const queryClient = new QueryClient();
+
+/** The first chat release used /chat/:id. */
+const OldChatLink = () => <Navigate to={`/messages/${useParams().id}`} replace />;
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -53,14 +55,14 @@ const App = () => (
               element={<ProtectedRoute roles={["client"]}><BookingHistory /></ProtectedRoute>}
             />
             <Route
-              path="/messages"
-              element={<ProtectedRoute roles={["client"]}><Messages /></ProtectedRoute>}
+              path="/messages/:id?"
+              element={<ProtectedRoute roles={["client", "artist"]}><Messages /></ProtectedRoute>}
             />
             <Route path="/login" element={<Login />} />
             <Route path="/customer-signup" element={<CustomerSignup />} />
             <Route path="/artist-signup" element={<ArtistSignup />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
-            <Route path="/chat/:id" element={<Chat />} />
+            <Route path="/chat/:id" element={<OldChatLink />} />
             <Route
               path="/profile"
               element={

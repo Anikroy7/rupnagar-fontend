@@ -10,7 +10,7 @@ export interface BookingItem {
   total: number; advancePaid: number; remaining: number; status: BookingStatus; venue?: string; cancelledBy?: "client" | "artist";
   paymentStatus: string; createdAt: string;
   package: { packageId: string; type: PackageItem["type"]; name?: string; price: number; duration: string };
-  clientId: { _id: string; name: string; email: string; phone: string } | string;
+  clientId: { _id: string; name: string; email: string; phone: string; profileImage?: string } | string;
   artistId: { _id: string; name: string; address: string; profileImage?: string } | string;
 }
 

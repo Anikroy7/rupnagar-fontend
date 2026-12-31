@@ -31,5 +31,19 @@ export const formatTimeRange = (start: string, end: string) => {
 export const todayDhaka = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
+/** ISO timestamp -> "7:05 PM" in the reader's own time zone */
+export const formatClock = (iso: string) =>
+  new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+/** ISO timestamp -> "Today", "Yesterday" or "5 Jan 2027" */
+export const formatChatDay = (iso: string) => {
+  const date = new Date(iso);
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (date.toDateString() === new Date().toDateString()) return "Today";
+  if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+};
+
 export const apiErrorMessage = (err: any, fallback = "Something went wrong") =>
   err?.response?.data?.message || err?.message || fallback;

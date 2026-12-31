@@ -26,13 +26,18 @@ export const Tag = ({ tone = "gold", children }: { tone?: "gold" | "ok" | "off";
 const initials = (name: string) =>
   name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "?";
 
+interface AvatarProps { name: string; image?: string; className?: string }
+export const Avatar = ({ name, image, className }: AvatarProps) => (
+  <div className={cn("grid h-[52px] w-[52px] shrink-0 place-items-center overflow-hidden rounded-[14px] bg-accent font-bold text-primary", className)}>
+    {image ? <img src={image} alt="" className="h-full w-full object-cover" /> : initials(name)}
+  </div>
+);
+
 interface PersonProps { name: string; address?: string; image?: string; action?: ReactNode }
 /** Avatar, name and area, with an optional action on the right. */
 export const Person = ({ name, address, image, action }: PersonProps) => (
   <div className="flex items-center gap-3">
-    <div className="grid h-[52px] w-[52px] shrink-0 place-items-center overflow-hidden rounded-[14px] bg-accent font-bold text-primary">
-      {image ? <img src={image} alt="" className="h-full w-full object-cover" /> : initials(name)}
-    </div>
+    <Avatar name={name} image={image} />
     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
       <p className="font-bold">{name}</p>
       <p className="text-muted-foreground">{address || "Area not added"}</p>

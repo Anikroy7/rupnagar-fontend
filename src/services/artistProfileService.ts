@@ -34,14 +34,6 @@ export const artistProfileService = {
   getMine: async () => (await apiGet<ApiResponse<MyProfile>>("/artist-profile/me")).data.data,
   saveProfile: async (patch: ProfilePatch) =>
     (await apiPut<ProfilePatch, ApiResponse<MyProfile>>("/artist-profile/me", patch)).data.data,
-  uploadPhoto: async (file: File) => {
-    const fd = new FormData();
-    fd.append("image", file);
-    const res = await apiPost<FormData, ApiResponse<{ profileImage: string }>>("/artist-profile/photo", fd, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-    return res.data.data;
-  },
   uploadPortfolio: async (files: File[]) => {
     const fd = new FormData();
     files.forEach((f) => fd.append("images", f));

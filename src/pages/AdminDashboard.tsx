@@ -4,6 +4,7 @@ import { BarChart3, ClipboardList, Database, DollarSign, Loader2, Plus, Trash2, 
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useQueryClient } from "@tanstack/react-query";
 import Layout from "@/components/Layout";
+import { Avatar } from "@/components/client/ui";
 import { statusStyles } from "@/components/BookingRow";
 import { toast } from "@/components/ui/sonner";
 import { useAdminBookings, useAdminStats, useAdminUsers, useMasterCategories } from "@/hooks/useRooplipi";
@@ -154,7 +155,7 @@ const UsersTab = () => {
         {data?.data.map((u) => (
           <div key={u._id} className="glass-card rounded-2xl p-4">
             <div className="flex items-start justify-between gap-2">
-              <p className="font-semibold text-foreground">{u.name}</p>
+              <div className="flex min-w-0 items-center gap-2.5"><Avatar name={u.name} image={u.profileImage} className="h-9 w-9 rounded-full text-xs" /><p className="font-semibold text-foreground">{u.name}</p></div>
               <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary capitalize shrink-0">{u.role}</span>
             </div>
             <p className="text-sm text-muted-foreground break-all mt-1">{u.email}</p>
@@ -170,7 +171,7 @@ const UsersTab = () => {
             <tbody>
               {data?.data.map((u) => (
                 <tr key={u._id} className="border-b border-border/50 hover:bg-muted/30">
-                  <td className={`${td} font-medium`}>{u.name}</td><td className={td}>{u.email}</td><td className={td}>{u.phone}</td><td className={td}>{u.address}</td>
+                  <td className={`${td} font-medium`}><div className="flex items-center gap-2.5"><Avatar name={u.name} image={u.profileImage} className="h-9 w-9 rounded-full text-xs" />{u.name}</div></td><td className={td}>{u.email}</td><td className={td}>{u.phone}</td><td className={td}>{u.address}</td>
                   <td className={td}><span className="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary capitalize">{u.role}</span></td>
                   <td className={td}><span className={`text-xs px-2 py-1 rounded-full capitalize ${u.status === "active" ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}>{u.status}</span></td>
                   <td className={`${td} whitespace-nowrap`}>{u.createdAt?.slice(0, 10)}</td>

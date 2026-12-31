@@ -13,6 +13,7 @@ import {
 import { toast } from "@/components/ui/sonner";
 import { useAuth } from "@/context/AuthContext";
 import { useMyAvailability, useMyProfile } from "@/hooks/useRooplipi";
+import { shrinkImage } from "@/lib/images";
 import { apiErrorMessage } from "@/lib/utils";
 import { artistProfileService, MAX_BRANDS, type AvailabilitySettings, type MyProfile } from "@/services/artistProfileService";
 import { catalogService } from "@/services/catalogService";
@@ -64,7 +65,7 @@ const Wizard = ({ initial, initialAvailability }: { initial: MyProfile; initialA
     if (about.area.trim().length < 2) return setError("Enter your district and area.");
     run(WORK, async () => {
       if (about.photo) {
-        const { profileImage } = await artistProfileService.uploadPhoto(about.photo.file);
+        const { profileImage } = await userService.uploadPhoto(await shrinkImage(about.photo.file));
         setAbout((a) => ({ ...a, photo: null, savedPhoto: profileImage }));
       }
       await userService.updateCurrentUser({ name: about.name.trim(), address: about.area.trim() });

@@ -79,8 +79,23 @@ const updateCurrentUser = async (
   return response.data?.data;
 };
 
+const uploadPhoto = async (file: File) => {
+  const fd = new FormData();
+  fd.append('image', file);
+  const response = await apiPost<FormData, ApiResponse<{ profileImage: string }>>('/users/me/photo', fd, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data.data;
+};
+
+const removePhoto = async () => {
+  await apiDelete('/users/me/photo');
+};
+
 export const userService = {
   createUser,
   getCurrentUser,
   updateCurrentUser,
+  uploadPhoto,
+  removePhoto,
 };

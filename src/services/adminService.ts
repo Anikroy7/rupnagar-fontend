@@ -10,7 +10,7 @@ export interface AdminStats {
   topCategories: { name: string; artists: number }[];
 }
 export interface AdminUser {
-  _id: string; name: string; email: string; phone: string; address: string; role: string; status: string; createdAt: string;
+  _id: string; name: string; email: string; phone: string; address: string; role: string; status: string; createdAt: string; profileImage?: string;
 }
 
 export const adminService = {

@@ -4,6 +4,7 @@ import { Search, Star, Shield, MessageCircle, ChevronRight, MapPin, Palette, Gem
 import { useState } from "react";
 import Layout from "@/components/Layout";
 import { useFeaturedArtists } from "@/hooks/useRooplipi";
+import { Avatar } from "@/components/client/ui";
 import { formatBDT } from "@/lib/utils";
 import { categories, districts, browseCategories } from "@/data/mockData";
 import heroImage from "@/assets/hero-bride.jpg";
@@ -236,7 +237,10 @@ const Index = () => {
                       )}
                     </div>
                     <div className="p-4 flex-1 flex flex-col">
-                      <h3 className="font-semibold text-foreground">{a.name}</h3>
+                      <div className="flex items-center gap-2.5">
+                        <Avatar name={a.name} image={a.profileImage} className="h-9 w-9 rounded-full text-xs" />
+                        <h3 className="min-w-0 font-semibold text-foreground">{a.name}</h3>
+                      </div>
                       <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1"><MapPin className="h-3 w-3 text-secondary" /> {a.address}</p>
                       <div className="flex flex-wrap gap-1.5 mt-2">
                         {a.categories.slice(0, 2).map((c) => (

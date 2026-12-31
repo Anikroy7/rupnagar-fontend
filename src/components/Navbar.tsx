@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Sparkles, User, LogOut } from "lucide-react";
+import { Avatar } from "@/components/client/ui";
 import SignupModal from "./SignupModal";
 import { useAuth } from "@/context/AuthContext";
 
@@ -57,8 +58,9 @@ const Navbar = () => {
                 {roleDashboardLink && (
                   <Link
                     to={roleDashboardLink.to}
-                    className="text-sm font-medium transition-colors hover:text-primary text-muted-foreground"
+                    className="inline-flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary text-muted-foreground"
                   >
+                    <Avatar name={user?.name ?? ""} image={user?.profileImage} className="h-8 w-8 rounded-full text-xs" />
                     {roleDashboardLink.label}
                   </Link>
                 )}
@@ -126,8 +128,9 @@ const Navbar = () => {
                       <Link
                         to={roleDashboardLink.to}
                         onClick={() => setOpen(false)}
-                        className="text-sm font-medium py-2 text-muted-foreground"
+                        className="inline-flex items-center gap-2 text-sm font-medium py-2 text-muted-foreground"
                       >
+                        <Avatar name={user?.name ?? ""} image={user?.profileImage} className="h-8 w-8 rounded-full text-xs" />
                         {roleDashboardLink.label}
                       </Link>
                     )}

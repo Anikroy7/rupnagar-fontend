@@ -99,7 +99,7 @@ const ArtistProfile = () => {
         <div className="sticky bottom-[58px] z-30 mt-2 bg-background pb-2 pt-1">
           {!artist.acceptingBookings && <p className="mb-1 text-center text-sm text-muted-foreground">This artist is not accepting new bookings right now.</p>}
           <div className="flex gap-2 lg:ml-auto lg:max-w-md">
-            <ChatButton label="Chat" className="flex-1" />
+            <ChatButton artistId={artist._id} label="Chat" className="flex-1" />
             {canBook
               ? <Link to={`/artist/${artist._id}/book`} className={`${btn} flex-1`}>Book now</Link>
               : <button type="button" disabled className={`${btn} flex-1`}>Book now</button>}

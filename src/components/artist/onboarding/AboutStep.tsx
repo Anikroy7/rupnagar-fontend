@@ -20,7 +20,7 @@ const AboutStep = ({ value, onChange }: StepProps<AboutDraft>) => {
   return (
     <div className={`${box} space-y-4`}>
       <div>
-        <label className={label}>Profile photo
+        <label className={label}>Logo or profile photo
           <input type="file" accept={IMAGE_ACCEPT} onChange={(e) => pickPhoto(e.target)} className={field} />
         </label>
         {shown && (

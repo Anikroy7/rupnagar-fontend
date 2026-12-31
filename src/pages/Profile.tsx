@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Camera, Save } from 'lucide-react';
+import { Save } from 'lucide-react';
 
 import Layout from '@/components/Layout';
+import ProfileImageUploader from '@/components/ProfileImageUploader';
 import { useAuth } from '@/context/AuthContext';
 import { userService, type CurrentUserProfile } from '@/services/userService';
 import { toast } from '@/components/ui/sonner';
@@ -33,7 +34,8 @@ const Profile = () => {
 
   useEffect(() => {
     if (user) {
-      setForm(user);
+      // a later refresh, such as after a photo upload, must not undo what is being typed
+      setForm((current) => current ?? user);
     }
   }, [user]);
 
@@ -46,7 +48,6 @@ const Profile = () => {
         email: form.email,
         phone: form.phone,
         address: form.address,
-        profileImage: form.profileImage,
       });
 
       setForm(updated);
@@ -72,25 +73,9 @@ const Profile = () => {
       <section className="section-padding min-h-[80vh] pt-28">
         <div className="container mx-auto max-w-4xl">
           <div className="glass-card rounded-2xl p-8">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="relative">
-                <img
-                  src={form.profileImage || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(form.name || 'User')}
-                  alt="Profile"
-                  className="w-24 h-24 rounded-full object-cover border"
-                />
-                <button
-                  type="button"
-                  className="absolute bottom-0 right-0 bg-primary text-primary-foreground rounded-full p-2"
-                >
-                  <Camera className="h-4 w-4" />
-                </button>
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-foreground">{form.name || 'Your Profile'}</h1>
-                <p className="text-muted-foreground">{form.role || 'client'}</p>
-              </div>
-            </div>
+            <h1 className="text-3xl font-bold text-foreground">{form.name || 'Your Profile'}</h1>
+            <p className="text-muted-foreground capitalize">{form.role || 'client'}</p>
+            <ProfileImageUploader className="my-6" />
 
             <div className="grid md:grid-cols-2 gap-6">
               <div>
@@ -114,14 +99,6 @@ const Profile = () => {
                 <input
                   value={form.phone || ''}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="mt-1 w-full px-4 py-3 rounded-xl border border-border bg-background"
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium">Profile Image URL</label>
-                <input
-                  value={form.profileImage || ''}
-                  onChange={(e) => setForm({ ...form, profileImage: e.target.value })}
                   className="mt-1 w-full px-4 py-3 rounded-xl border border-border bg-background"
                 />
               </div>

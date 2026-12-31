@@ -394,14 +394,6 @@ export const reviews = [
   { id: 3, name: "Maliha Khan", rating: 4, text: "Very professional and talented. My bridal look was perfect.", date: "2024-10-08" },
 ];
 
-export const chatMessages = [
-  { id: 1, sender: "customer", text: "Hi! I'm interested in your bridal package for December 25th.", time: "10:30 AM" },
-  { id: 2, sender: "artist", text: "Hello! Thank you for reaching out. I'd love to help make your special day beautiful! 💕", time: "10:32 AM" },
-  { id: 3, sender: "artist", text: "December 25th is available. Which package are you interested in?", time: "10:32 AM" },
-  { id: 4, sender: "customer", text: "The Premium package looks great. Can you tell me more about the trial session?", time: "10:35 AM" },
-  { id: 5, sender: "artist", text: "Of course! The trial session is done 1-2 weeks before the wedding. We'll try different looks and finalize your bridal style. It usually takes 2-3 hours.", time: "10:37 AM" },
-];
-
 // All available skills for artist signup
 export const allSkills = [
   "Bridal Makeup", "Party Makeup", "Engagement Makeup", "Holud Makeup", "Reception Makeup",

@@ -1,9 +1,11 @@
-import { toast } from "@/components/ui/sonner";
+import { Link } from "react-router-dom";
 import { btnAlt } from "./ui";
 
-/** Placeholder until chat is built. */
-const ChatButton = ({ label = "Message", className = "" }: { label?: string; className?: string }) => (
-  <button type="button" onClick={() => toast.info("Chat is coming soon.")} className={`${btnAlt} ${className}`}>{label}</button>
+interface Props { artistId: string; label?: string; className?: string }
+
+/** Opens the chat with an artist. Visitors are sent to login first and come back to the chat. */
+const ChatButton = ({ artistId, label = "Message", className = "" }: Props) => (
+  <Link to={`/messages/${artistId}`} className={`${btnAlt} ${className}`}>{label}</Link>
 );
 
 export default ChatButton;

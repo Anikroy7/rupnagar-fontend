@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import ChatButton from "@/components/client/ChatButton";
 import ClientShell from "@/components/client/ClientShell";
 import { Facts, Person, Tag, btn, btnAlt, cardCls, inputCls, labelCls } from "@/components/client/ui";
+import ProfileImageUploader from "@/components/ProfileImageUploader";
 import { toast } from "@/components/ui/sonner";
 import { useAuth } from "@/context/AuthContext";
 import { useChangeBookingStatus, useMyBookings, useSavedArtists } from "@/hooks/useRooplipi";
@@ -54,7 +55,7 @@ const BookingCard = ({ b }: { b: BookingItem }) => {
         </ol>
       )}
       <div className="mt-2.5 flex gap-2">
-        <ChatButton className="flex-1" />
+        {artist && <ChatButton artistId={artist._id} className="flex-1" />}
         {b.status === "pending" && <button type="button" onClick={cancel} disabled={change.isPending} className={`${btnAlt} flex-1`}>Cancel</button>}
         {!isOpen(b) && artist && <Link to={`/artist/${artist._id}/book`} className={`${btn} flex-1`}>Book again</Link>}
       </div>
@@ -97,7 +98,7 @@ const Overview = ({ bookings }: { bookings: BookingItem[] }) => {
             <Person name={a.name} address={a.address} image={a.profileImage} />
             <div className="mt-2.5 flex gap-2">
               <Link to={`/artist/${a._id}`} className={`${btnAlt} flex-1`}>Profile</Link>
-              <ChatButton className="flex-1" />
+              <ChatButton artistId={a._id} className="flex-1" />
               <Link to={`/artist/${a._id}/book`} className={`${btn} flex-1`}>Book</Link>
             </div>
           </div>
@@ -156,6 +157,7 @@ const Details = () => {
 
   return (
     <div className="max-w-[560px]">
+      <div className={`${cardCls} mb-2.5`}><ProfileImageUploader /></div>
       <form noValidate onSubmit={save} className={`${cardCls} pt-1`}>
         <label className={labelCls}>Full name
           <input value={form.name} maxLength={80} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Calendar, ClipboardList, DollarSign, Link2, LogOut, MessageCircle, Pencil, Settings, Star, TrendingUp, User } from "lucide-react";
 import Layout from "@/components/Layout";
@@ -11,8 +11,10 @@ import MyProfileView from "@/components/artist/MyProfileView";
 import PackagesEditor from "@/components/artist/PackagesEditor";
 import ProfileDetailsEditor from "@/components/artist/ProfileDetailsEditor";
 import PortfolioManager from "@/components/artist/PortfolioManager";
+import ProfileImageUploader from "@/components/ProfileImageUploader";
 import { toast } from "@/components/ui/sonner";
 import { useAuth } from "@/context/AuthContext";
+import { useUnreadCount } from "@/hooks/useChat";
 import { useArtistBookings, useMyProfile, useSaveProfile } from "@/hooks/useRooplipi";
 import { formatBDT, todayDhaka } from "@/lib/utils";
 
@@ -31,7 +33,11 @@ const tabs = [
 type TabId = (typeof tabs)[number]["id"];
 
 const ArtistDashboard = () => {
-  const [tab, setTab] = useState<TabId>("overview");
+  const [params, setParams] = useSearchParams();
+  const tab: TabId = tabs.find((t) => t.id === params.get("tab"))?.id ?? "overview";
+  const setTab = (id: TabId) => setParams(id === "overview" ? {} : { tab: id }, { replace: true });
+  const unread = useUnreadCount();
+  const navigate = useNavigate();
   const { data: bookings = [] } = useArtistBookings();
   const { data: profile } = useMyProfile();
   const save = useSaveProfile();
@@ -70,12 +76,15 @@ const ArtistDashboard = () => {
             {tabs.map((t) => (
               <button
                 key={t.id}
-                onClick={() => setTab(t.id)}
+                onClick={() => (t.id === "chats" ? navigate("/messages") : setTab(t.id))}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all ${
                   tab === t.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"
                 }`}
               >
                 <t.icon className="h-4 w-4" /> {t.label}
+                {t.id === "chats" && unread > 0 && (
+                  <span aria-label={`${unread} unread`} className="rounded-full bg-secondary px-1.5 text-xs text-secondary-foreground">{unread}</span>
+                )}
               </button>
             ))}
           </div>
@@ -117,9 +126,7 @@ const ArtistDashboard = () => {
           {tab === "earnings" && (
             <ComingSoon icon={DollarSign} title="Earnings analytics" text="Payout tracking and earnings reports are coming soon." />
           )}
-          {tab === "chats" && (
-            <ComingSoon icon={MessageCircle} title="Client chats" text="Direct messaging with your clients is coming soon." />
-          )}
+          {tab === "chats" && <Navigate to="/messages" replace />}
           {tab === "reviews" && (
             <ComingSoon icon={Star} title="Client reviews" text="Clients will be able to review you after a completed booking. Coming soon." />
           )}
@@ -138,6 +145,11 @@ const ArtistDashboard = () => {
           )}
           {tab === "edit" && (
             <div className="max-w-3xl space-y-6">
+              <div className="glass-card rounded-2xl p-6">
+                <h2 className="mb-1 text-lg font-bold text-foreground">Your logo</h2>
+                <p className="mb-4 text-sm text-muted-foreground">Clients see it on your profile, in search, bookings and chat.</p>
+                <ProfileImageUploader />
+              </div>
               <ProfileDetailsEditor />
               <CategoryManager />
               <div className="glass-card rounded-2xl p-6"><PackagesEditor /></div>
