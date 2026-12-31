@@ -18,8 +18,8 @@ const Messages = () => {
   return (
     <ClientShell fill hideNavOnMobile={!!id}>
       <div className={cn(cardCls, "flex h-full overflow-hidden !p-0")}>
-        <aside className={cn("w-full flex-col border-border md:flex md:w-[280px] md:shrink-0 md:border-r lg:w-[340px]", id ? "hidden" : "flex")}>
-          <h1 className="border-b border-border px-4 py-3 text-xl font-bold tracking-tight">Messages</h1>
+        <aside className={cn("w-full flex-col md:flex md:w-[280px] md:shrink-0 lg:w-[340px]", id ? "hidden" : "flex")}>
+          <h1 className="px-4 pb-2 pt-4 text-xl font-bold tracking-tight">Messages</h1>
           <div className="min-h-0 flex-1 overflow-y-auto"><ConversationList activeId={id} emptyText={emptyText} /></div>
         </aside>
         <section className={cn("min-w-0 flex-1 flex-col md:flex", id ? "flex" : "hidden")}>

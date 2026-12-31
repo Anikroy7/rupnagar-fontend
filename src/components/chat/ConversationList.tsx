@@ -16,7 +16,7 @@ const ConversationList = ({ activeId, emptyText }: { activeId?: string; emptyTex
   }
 
   return (
-    <ul>
+    <ul className="space-y-0.5 px-2 pb-2">
       {data.map((c) => {
         const day = formatChatDay(c.lastMessageAt);
         const active = c.peer._id === activeId;
@@ -24,7 +24,7 @@ const ConversationList = ({ activeId, emptyText }: { activeId?: string; emptyTex
           <li key={c._id}>
             <Link
               to={`/messages/${c.peer._id}`} aria-current={active ? "page" : undefined}
-              className={cn("flex items-center gap-3 border-b border-border px-3 py-2.5 hover:bg-accent/60", active && "bg-accent")}
+              className={cn("flex items-center gap-3 rounded-xl px-2.5 py-2.5 hover:bg-accent/60", active && "bg-accent")}
             >
               <Avatar name={c.peer.name} image={c.peer.profileImage} className={cn("h-11 w-11 rounded-full", active && "bg-card")} />
               <div className="min-w-0 flex-1">

@@ -100,7 +100,7 @@ const Thread = ({ peerId }: { peerId: string }) => {
 
   return (
     <>
-      <div className="flex items-center gap-3 border-b border-border p-3">
+      <div className="flex items-center gap-3 p-3">
         <Link to="/messages" aria-label="Back to messages" className="rounded-full p-1.5 hover:bg-accent md:hidden"><ChevronLeft className="h-5 w-5" /></Link>
         <Avatar name={peer.name} image={peer.profileImage} className="h-10 w-10 rounded-full" />
         <h2 className="min-w-0 flex-1 truncate font-bold">
@@ -148,7 +148,7 @@ const Thread = ({ peerId }: { peerId: string }) => {
       </div>
 
       {canSend ? (
-        <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex items-end gap-2 border-t border-border p-3">
+        <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex items-end gap-2 p-3">
           <textarea
             value={text} rows={1} maxLength={MAX_MESSAGE_LENGTH} aria-label="Message" placeholder="Type a message..."
             onChange={(e) => setText(e.target.value)}
@@ -164,7 +164,7 @@ const Thread = ({ peerId }: { peerId: string }) => {
           <button type="submit" disabled={!text.trim()} aria-label="Send" className={`${btn} h-11 w-11 shrink-0 !p-0`}><Send className="h-5 w-5" /></button>
         </form>
       ) : (
-        <p className="border-t border-border p-3 text-center text-sm text-muted-foreground">This account is no longer active, so you can’t send messages.</p>
+        <p className="p-3 text-center text-sm text-muted-foreground">This account is no longer active, so you can’t send messages.</p>
       )}
     </>
   );
