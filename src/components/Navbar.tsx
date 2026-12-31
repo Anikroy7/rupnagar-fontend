@@ -29,12 +29,12 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-b border-border/50">
+      <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-x-0 border-t-0">
         <div className="container mx-auto flex items-center justify-between h-16 px-4">
           <Link to="/" className="flex items-center gap-2">
             <Sparkles className="h-7 w-7 text-secondary" />
-            <span className="text-xl font-bold text-primary">
-              Rup<span className="text-secondary">nagor</span>
+            <span className="font-serif text-[26px] leading-none font-bold text-primary">
+              Rup<span className="text-[#b07a1a]">nagor</span>
             </span>
           </Link>
 

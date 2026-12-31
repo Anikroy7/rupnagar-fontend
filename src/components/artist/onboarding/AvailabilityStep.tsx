@@ -46,7 +46,7 @@ const AvailabilityStep = ({ value, onChange, times }: StepProps<AvailabilityDraf
           </label>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {QUICK_BRANDS.filter((q) => !brands.some((b) => sameText(b, q))).map((q) => (
-              <button key={q} type="button" onClick={() => set({ brands: [...brands, q].join(", ") })} className="rounded-full border border-border bg-white/90 px-3 py-1 text-sm font-semibold text-foreground hover:border-primary">+ {q}</button>
+              <button key={q} type="button" onClick={() => set({ brands: [...brands, q].join(", ") })} className="rounded-full border border-border bg-card px-3 py-1 text-sm font-semibold text-foreground hover:border-primary">+ {q}</button>
             ))}
           </div>
         </div>

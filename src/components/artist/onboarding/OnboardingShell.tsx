@@ -3,17 +3,17 @@ import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export const box = "rounded-2xl border border-border bg-white/90 p-4 sm:p-5 shadow-[0_8px_24px_rgba(7,72,63,0.07)]";
+export const box = "rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-[0_8px_24px_rgba(107,24,64,0.06)]";
 export const field =
-  "block w-full min-w-0 mt-1.5 px-3 py-3 rounded-xl border border-border bg-white/90 text-base font-normal text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-secondary";
+  "block w-full min-w-0 mt-1.5 px-3 py-3 rounded-xl border border-border bg-card text-base font-normal text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-secondary";
 export const label = "block font-medium text-foreground";
 export const chip = (on: boolean) =>
   cn(
     "border px-4 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary",
-    on ? "border-primary bg-primary/10 font-semibold text-foreground" : "border-border bg-white/90 text-foreground hover:border-primary",
+    on ? "border-primary bg-primary/10 font-semibold text-foreground" : "border-border bg-card text-foreground hover:border-primary",
   );
-export const primaryBtn = "gold-gradient-btn hover:scale-100 rounded-xl py-3.5 flex items-center justify-center gap-2 disabled:opacity-60";
-export const plainBtn = "rounded-xl border border-border bg-white/90 py-3.5 font-semibold text-foreground hover:bg-muted disabled:opacity-60";
+export const primaryBtn = "gold-gradient-btn py-3.5 flex items-center justify-center gap-2 disabled:opacity-60";
+export const plainBtn = "rounded-full border border-border bg-card py-3.5 font-semibold text-foreground hover:bg-muted disabled:opacity-60";
 
 interface Props {
   title?: string;
@@ -38,7 +38,7 @@ const OnboardingShell = ({ title, subtitle, step, error, nextLabel = "Continue",
   };
 
   return (
-    <main className="min-h-screen font-figtree text-base">
+    <main className="min-h-screen text-base">
       <form noValidate onSubmit={submit} className="mx-auto max-w-[520px] px-4 py-5">
         <div className="flex items-center justify-between">
           <Link to="/" className="text-2xl font-bold text-primary">

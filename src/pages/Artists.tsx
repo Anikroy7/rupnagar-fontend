@@ -36,7 +36,7 @@ const Artists = () => {
   const bookedBefore = new Set(
     bookings.filter((b) => b.status === "completed").map((b) => (typeof b.artistId === "string" ? b.artistId : b.artistId?._id)),
   );
-  const pill = (on: boolean) => cn(on ? btn : btnAlt, "shrink-0 rounded-full py-1.5");
+  const pill = (on: boolean) => cn(on ? btn : btnAlt, "shrink-0 rounded-full py-1.5", on && "border-primary bg-primary text-primary-foreground hover:bg-primary/90");
 
   return (
     <ClientShell>

@@ -28,12 +28,12 @@ const ClientShell = ({ children, narrow, backTo, hideNav }: Props) => {
 
   return (
     <>
-    {/* outside the cream theme so the top bar looks exactly like on the other pages */}
+    {/* outside the client theme so the top bar looks exactly like on the other pages */}
     <Navbar />
     <div className="client-theme pt-16">
       <main className={cn("mx-auto w-full max-w-[480px] px-4 pt-4", narrow ? "md:max-w-[560px]" : "md:max-w-3xl lg:max-w-6xl lg:px-6", showNav ? "pb-28" : "pb-10")}>
         {backTo && (
-          <button type="button" onClick={() => navigate(backTo)} aria-label="Back" className="mt-2.5 grid h-10 w-10 place-items-center rounded-full border border-border bg-card shadow-[0_2px_8px_rgba(20,35,31,0.08)] hover:bg-accent">
+          <button type="button" onClick={() => navigate(backTo)} aria-label="Back" className="mt-2.5 grid h-10 w-10 place-items-center rounded-full border border-border bg-card shadow-[0_2px_8px_rgba(107,24,64,0.08)] hover:bg-accent">
             <ChevronLeft className="h-5 w-5" />
           </button>
         )}

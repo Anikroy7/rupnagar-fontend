@@ -189,9 +189,9 @@ const CalendarManager = () => {
                         onClick={() => toggleSlot(k)}
                         className={`rounded-xl border-2 p-3 text-center text-sm transition-all disabled:cursor-not-allowed ${
                           s.state === "closed"
-                            ? "border-destructive/40 bg-destructive/10 text-destructive"
+                            ? "border-primary bg-full text-full-foreground"
                             : s.state === "booked"
-                              ? "border-secondary/50 bg-secondary/20 text-secondary-foreground"
+                              ? "border-transparent bg-off text-off-foreground"
                               : "border-border bg-background hover:border-primary"
                         }`}
                       >
@@ -211,7 +211,7 @@ const CalendarManager = () => {
                     type="button"
                     disabled={savingDate}
                     onClick={() => (allClosed ? saveDate([], false) : saveDate([], true))}
-                    className="w-full mt-3 py-2.5 rounded-xl border border-primary text-primary text-sm font-medium flex items-center justify-center gap-2 hover:bg-primary hover:text-primary-foreground transition-colors disabled:opacity-60"
+                    className="w-full mt-3 py-2.5 rounded-full border border-primary text-primary text-sm font-medium flex items-center justify-center gap-2 hover:bg-primary hover:text-primary-foreground transition-colors disabled:opacity-60"
                   >
                     {allClosed ? <><Unlock className="h-4 w-4" /> Reopen whole day</> : <><Lock className="h-4 w-4" /> Close whole day</>}
                   </button>

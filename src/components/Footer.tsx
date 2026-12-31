@@ -2,13 +2,13 @@ import { Link } from "react-router-dom";
 import { Sparkles, Heart } from "lucide-react";
 
 const Footer = () => (
-  <footer className="teal-gradient text-primary-foreground">
+  <footer className="plum-gradient text-white">
     <div className="container mx-auto px-4 py-12">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
         <div>
           <div className="flex items-center gap-2 mb-4">
             <Sparkles className="h-6 w-6 text-secondary" />
-            <span className="text-lg font-bold">Rupnagor</span>
+            <span className="font-serif text-2xl font-bold">Rupnagor</span>
           </div>
           <p className="text-sm opacity-80">Your Dream Bridal Look, Just 5 Minutes Away. Bangladesh's #1 Bridal Beauty Marketplace.</p>
         </div>

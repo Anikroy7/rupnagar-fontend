@@ -49,7 +49,7 @@ const BookingCard = ({ b }: { b: BookingItem }) => {
       {isOpen(b) && (
         <ol className="mt-2.5 grid grid-cols-3 gap-1 text-[11.5px] text-muted-foreground">
           {["Advance paid", "Artist accepts", "Service day"].map((s, i) => (
-            <li key={s} className={cn("border-t-4 pt-1", i < reached ? "border-[#1f9d6b] font-semibold text-foreground" : "border-[#e3e1da]")}>{s}</li>
+            <li key={s} className={cn("border-t-4 pt-1", i < reached ? "border-ok-foreground font-semibold text-foreground" : "border-border")}>{s}</li>
           ))}
         </ol>
       )}
@@ -205,13 +205,13 @@ const BookingHistory = () => {
   return (
     <ClientShell>
       <h1 className="mb-2 mt-4 text-2xl font-bold tracking-tight lg:text-3xl">My dashboard</h1>
-      <div className="flex items-center gap-3 rounded-[18px] bg-[linear-gradient(145deg,#12695e,#073b34)] p-[18px] text-white">
-        <div className="grid h-[52px] w-[52px] shrink-0 place-items-center overflow-hidden rounded-full bg-secondary font-bold text-[#073b34]">
+      <div className="flex items-center gap-3 rounded-[18px] plum-gradient p-[18px] text-white">
+        <div className="grid h-[52px] w-[52px] shrink-0 place-items-center overflow-hidden rounded-full bg-secondary font-bold text-secondary-foreground">
           {user?.profileImage ? <img src={user.profileImage} alt="" className="h-full w-full object-cover" /> : user?.name?.[0]?.toUpperCase()}
         </div>
         <div className="min-w-0 [overflow-wrap:anywhere]">
           <p className="font-bold">{user?.name}</p>
-          <p className="mb-1 text-[#cbe5df]">{[user?.phone, user?.email, user?.address].filter(Boolean).join(" · ")}</p>
+          <p className="mb-1 text-white/80">{[user?.phone, user?.email, user?.address].filter(Boolean).join(" · ")}</p>
           {user?.isVerified && <Tag tone="ok"><Check className="mr-0.5 inline h-3 w-3" strokeWidth={3} />Email verified</Tag>}
         </div>
       </div>

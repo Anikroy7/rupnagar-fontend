@@ -14,9 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "Noto Sans Bengali", "sans-serif"],
-        jakarta: ["Plus Jakarta Sans", "Noto Sans Bengali", "sans-serif"],
-        figtree: ["Figtree", "Noto Sans Bengali", "sans-serif"],
+        sans: ["DM Sans", "Noto Sans Bengali", "system-ui", "sans-serif"],
+        serif: ["Cormorant Garamond", "Noto Sans Bengali", "Georgia", "serif"],
         bengali: ["Noto Sans Bengali", "sans-serif"],
       },
       colors: {
@@ -53,19 +52,17 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        gold: {
-          DEFAULT: "hsl(var(--gold))",
-          light: "hsl(var(--gold-light))",
-          dark: "hsl(var(--gold-dark))",
+        ok: {
+          DEFAULT: "hsl(var(--ok))",
+          foreground: "hsl(var(--ok-foreground))",
         },
-        ivory: {
-          DEFAULT: "hsl(var(--ivory))",
-          dark: "hsl(var(--ivory-dark))",
+        full: {
+          DEFAULT: "hsl(var(--full))",
+          foreground: "hsl(var(--full-foreground))",
         },
-        teal: {
-          DEFAULT: "hsl(var(--teal))",
-          light: "hsl(var(--teal-light))",
-          dark: "hsl(var(--teal-dark))",
+        off: {
+          DEFAULT: "hsl(var(--off))",
+          foreground: "hsl(var(--off-foreground))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",

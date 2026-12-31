@@ -32,7 +32,7 @@ const LiveStep = ({ profile, availability }: { profile: MyProfile; availability:
 
   return (
     <>
-      <div className="teal-gradient rounded-[22px] px-5 py-8 text-center text-primary-foreground">
+      <div className="plum-gradient rounded-[22px] px-5 py-8 text-center text-primary-foreground">
         <div className="mx-auto grid h-[76px] w-[76px] place-items-center rounded-full bg-secondary text-secondary-foreground ring-[10px] ring-secondary/20">
           <Check className="h-10 w-10" strokeWidth={3} />
         </div>

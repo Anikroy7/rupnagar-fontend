@@ -61,7 +61,7 @@ const Index = () => {
             <span className="inline-block gold-gradient-btn px-4 py-1.5 rounded-full text-sm mb-6">
               #1 Bridal Marketplace in Bangladesh
             </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-primary-foreground mb-4 leading-tight">
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-bold text-primary-foreground mb-4 leading-tight">
               Your Dream Bridal Look,{" "}
               <span className="text-secondary">5 Minutes Away</span>{" "}
               <Gem className="inline-block h-8 w-8 sm:h-10 sm:w-10 text-secondary align-[-0.1em]" aria-hidden="true" />
@@ -112,13 +112,13 @@ const Index = () => {
                   </div>
                 )}
               </div>
-              <div className="relative flex-1">
+              <div className="relative flex-[1.3]">
                 <Palette className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-secondary pointer-events-none" />
                 <select
                   value={searchCategory}
                   onChange={(e) => setSearchCategory(e.target.value)}
                   aria-label="Category"
-                  className="w-full appearance-none pl-10 pr-9 py-3 rounded-xl bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full appearance-none pl-10 pr-7 py-3 rounded-xl bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="">Category</option>
                   {categories.map((c) => (
@@ -149,10 +149,10 @@ const Index = () => {
           { name: "Others", image: catOthers, link: "/artists?category=Others" },
         ];
         return (
-          <section className="py-16 sm:py-24" style={{ background: "linear-gradient(135deg, #fce4ec 0%, #fef3e8 50%, #fff8e1 100%)" }}>
+          <section className="py-16 sm:py-24" style={{ background: "linear-gradient(135deg, #fbdde3 0%, #fdf0f4 50%, #fdf3dc 100%)" }}>
             <div className="container mx-auto px-4">
               <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mb-12 sm:mb-16">
-                <motion.h2 variants={fadeUp} custom={0} className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-3" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+                <motion.h2 variants={fadeUp} custom={0} className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-3">
                   Browse by Category
                 </motion.h2>
                 <motion.p variants={fadeUp} custom={1} className="text-muted-foreground text-base sm:text-lg max-w-md mx-auto">
@@ -182,7 +182,6 @@ const Index = () => {
                         <div className="absolute bottom-0 left-0 p-6 sm:p-7">
                           <h3
                             className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg transition-all duration-[400ms] group-hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.35)]"
-                            style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
                           >
                             {cat.name}
                           </h3>

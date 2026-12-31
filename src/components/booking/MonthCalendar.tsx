@@ -43,7 +43,7 @@ const MonthCalendar = ({ month, onMonthChange, days, selected, onSelect, mode, m
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <h3 className="font-semibold text-foreground">{MN[m - 1]} {y}</h3>
+        <h3 className="text-xl font-semibold text-foreground">{MN[m - 1]} {y}</h3>
         <button
           type="button"
           onClick={() => onMonthChange(shiftMonth(month, 1))}
@@ -73,9 +73,9 @@ const MonthCalendar = ({ month, onMonthChange, days, selected, onSelect, mode, m
               aria-label={`${date} ${status}`}
               className={cn(
                 "relative min-h-[44px] rounded-xl border-2 border-transparent text-sm flex flex-col items-center justify-center gap-0.5 transition-all",
-                status === "free" && "bg-primary/10 text-primary hover:bg-primary/20",
-                status === "full" && "bg-destructive/10 text-destructive",
-                (status === "closed" || status === "past") && "bg-muted text-muted-foreground",
+                status === "free" && "bg-ok text-ok-foreground hover:border-ok-foreground/40",
+                status === "full" && "bg-full text-full-foreground",
+                (status === "closed" || status === "past") && "bg-off text-off-foreground",
                 disabled && "cursor-not-allowed opacity-70",
                 selected === date && "border-primary ring-2 ring-primary/30",
               )}
@@ -100,9 +100,9 @@ const MonthCalendar = ({ month, onMonthChange, days, selected, onSelect, mode, m
       </div>
 
       <div className="flex flex-wrap gap-x-4 gap-y-1 mt-4 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-primary/20" /> Available</span>
-        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-destructive/20" /> Fully booked</span>
-        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-muted" /> Closed / past</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-ok" /> Available</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-full" /> Fully booked</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-off" /> Closed / past</span>
         <span>Dots: morning · afternoon · evening</span>
       </div>
     </div>
